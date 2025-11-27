@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Logo from './Logo';
 import { useApp } from '@/lib/context/AppContext';
 
@@ -14,12 +14,10 @@ const menuItems = [
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { logoutUser } = useApp();
-
-  const handleLogout = () => {
-    logoutUser();
-    router.push('/auth/login');
+  const { currentUser } = useApp();
+  const formatMobile = (mobile?: string) => {
+    if (!mobile) return 'Duty Desk';
+    return `+91 ${mobile.slice(0, 5)} ${mobile.slice(5)}`;
   };
 
   return (
@@ -52,13 +50,13 @@ export default function Sidebar() {
       </nav>
 
       <div className="p-4 border-t border-white/20">
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10 text-white/90 transition-colors"
-        >
-          <span className="text-xl">→</span>
-          <span>Logout</span>
-        </button>
+        <div className="bg-white/10 rounded-xl p-4 space-y-1">
+          <p className="text-xs uppercase tracking-wider text-white/70">Logged in as</p>
+          <p className="text-lg font-semibold">{currentUser?.name ?? 'Front Desk Officer'}</p>
+          <p className="text-sm text-white/80 capitalize">{currentUser?.role ?? 'receptionist'} · Mumbai HQ</p>
+          <p className="text-xs text-white/70">{formatMobile(currentUser?.mobile)}</p>
+          <p className="text-xs text-white/70 mt-2">Employee ID · PH-REC-01</p>
+        </div>
       </div>
     </aside>
   );

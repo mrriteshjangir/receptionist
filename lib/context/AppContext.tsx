@@ -21,20 +21,26 @@ interface AppContextType {
   updateBill: (id: string, updates: Partial<Bill>) => void;
   deleteBill: (id: string) => void;
   updateRoom: (id: string, updates: Partial<Room>) => void;
-  registerUser: (user: Omit<User, 'id' | 'createdAt'>) => User;
-  loginUser: (mobile: string, password: string) => User | null;
-  logoutUser: () => void;
   setCurrentUser: (user: User | null) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+const defaultUser: User = {
+  id: 'front-desk-sakshi',
+  name: 'Sakshi Rao',
+  role: 'receptionist',
+  mobile: '9823456780',
+  password: 'namaste@123',
+  createdAt: '2024-10-01T09:00:00+05:30'
+};
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [bills, setBills] = useState<Bill[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [currentUser, setCurrentUserState] = useState<User | null>(null);
+  const [currentUser, setCurrentUserState] = useState<User | null>(defaultUser);
   const [initialized, setInitialized] = useState(false);
 
   // Initialize data from localStorage or use mock data
@@ -78,6 +84,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     if (storedUser) {
       setCurrentUserState(storedUser);
+    } else {
+      storage.setCurrentUser(defaultUser);
+      setCurrentUserState(defaultUser);
     }
 
     setInitialized(true);
@@ -171,32 +180,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setRooms(rooms.map(r => r.id === id ? { ...r, ...updates } : r));
   };
 
-  const registerUser = (userData: Omit<User, 'id' | 'createdAt'>): User => {
-    const users = storage.getUsers();
-    const newUser: User = {
-      ...userData,
-      id: Date.now().toString(36) + Math.random().toString(36).substr(2),
-      createdAt: new Date().toISOString()
-    };
-    storage.setUsers([...users, newUser]);
-    return newUser;
-  };
-
-  const loginUser = (mobile: string, password: string): User | null => {
-    const users = storage.getUsers();
-    const user = users.find((u: User) => u.mobile === mobile && u.password === password);
-    // In a real app, we'd verify password hash. For demo, we store plain text.
-    if (user) {
-      setCurrentUserState(user);
-      return user;
-    }
-    return null;
-  };
-
-  const logoutUser = () => {
-    setCurrentUserState(null);
-  };
-
   const setCurrentUser = (user: User | null) => {
     setCurrentUserState(user);
   };
@@ -219,9 +202,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         updateBill,
         deleteBill,
         updateRoom,
-        registerUser,
-        loginUser,
-        logoutUser,
         setCurrentUser
       }}
     >

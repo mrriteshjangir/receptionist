@@ -5,7 +5,7 @@ import Card from '@/components/Card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 
 export default function DashboardPage() {
-  const { patients, appointments, bills } = useApp();
+  const { patients, appointments, bills, currentUser } = useApp();
 
   const totalAppointments = appointments.length;
   const availableBeds = 980; // Mock data for beds
@@ -33,8 +33,8 @@ export default function DashboardPage() {
 
   // Get current date info
   const today = new Date();
-  const currentMonth = today.toLocaleString('default', { month: 'long', year: 'numeric' });
-  const currentDay = today.toLocaleString('default', { weekday: 'long', day: 'numeric', month: 'short' });
+  const currentMonth = today.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+  const currentDay = today.toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
 
   // Patient Overview Data (Last 8 days) - By Age Stage
   const last8Days = Array.from({ length: 8 }, (_, i) => {
@@ -78,6 +78,9 @@ export default function DashboardPage() {
     return aptDate >= weekAgo;
   }).length;
 
+  const todaysAppointments = appointments.filter(a => a.date === today.toISOString().split('T')[0]).length;
+  const pendingBills = bills.filter(b => b.status !== 'paid').length;
+
   // Appointment Overview Data for Pie Chart
   const appointmentData = [
     { name: 'Confirmed', value: confirmedAppointments, color: '#8574A2' },
@@ -103,6 +106,35 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <Card className="bg-gradient-to-r from-[#8574A2] via-[#9C88B7] to-[#B39CCB] text-white border-0 shadow-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div>
+            <p className="text-sm uppercase tracking-wide text-white/70">Front Desk Snapshot</p>
+            <h1 className="text-2xl font-semibold mt-1">
+              Namaste, {currentUser?.name ?? 'Front Desk Officer'}
+            </h1>
+            <p className="text-sm text-white/80 mt-1">Reception · Mumbai Central OPD · Employee ID PH-REC-01</p>
+            <p className="text-sm text-white/80">Contact: +91 {currentUser?.mobile ?? '98234 56780'}</p>
+          </div>
+          <div className="flex flex-wrap gap-6">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-white/70">Today's Appointments</p>
+              <p className="text-3xl font-bold">{todaysAppointments.toLocaleString('en-IN')}</p>
+              <p className="text-xs text-white/80">{currentDay}</p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wide text-white/70">Pending Bills</p>
+              <p className="text-3xl font-bold">{pendingBills.toLocaleString('en-IN')}</p>
+              <p className="text-xs text-white/80">Awaiting cashier confirmation</p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wide text-white/70">This Week Follow-ups</p>
+              <p className="text-3xl font-bold">{totalThisWeek.toLocaleString('en-IN')}</p>
+              <p className="text-xs text-white/80">Includes tele-consult reminders</p>
+            </div>
+          </div>
+        </div>
+      </Card>
      {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {stats.map((stat, index) => (
