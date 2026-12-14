@@ -1,48 +1,29 @@
-name: Validate Next.js security upgrade
+name: Validate dashboard
 on:
   push:
-    branches: [cleanup/next-security]
+    branches: [main, cleanup/next-security]
+  pull_request:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: next-security-upgrade
-  cancel-in-progress: false
+  group: dashboard-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  upgrade:
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          ref: cleanup/next-security
-      - name: Check runtime
-        run: |
-          node --version
-          npm --version
-      - name: Upgrade within supported major versions
-        run: |
-          npm install --save-exact next@16 react@19 react-dom@19
-          npm install --save-dev --save-exact eslint-config-next@16
-          npm install --save-dev --save-exact @playwright/test
-          npm audit fix
-      - name: Lint
-        run: npm run lint
-      - name: Production build
-        run: npm run build
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+      - run: npm audit --audit-level=high
       - name: Browser regression tests
         run: |
           npx playwright install --with-deps chromium
           node scripts/browser-smoke.mjs
-      - name: Audit installed dependencies
-        run: npm audit --audit-level=high
-      - name: Commit only validated package changes
-        run: |
-          if git diff --quiet -- package.json package-lock.json; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json
-          git commit -m "security: upgrade Next.js and React with validated lockfile [skip ci]"
-          git push origin HEAD:cleanup/next-security
