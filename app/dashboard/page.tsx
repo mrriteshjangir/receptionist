@@ -40,12 +40,11 @@ export default function DashboardPage() {
   const last8Days = Array.from({ length: 8 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - (7 - i));
-    const dateStr = date.toISOString().split('T')[0];
     
     // Generate realistic data
-    const childCount = Math.floor(Math.random() * 30) + 5;
-    const adultCount = Math.floor(Math.random() * 80) + 20;
-    const elderCount = Math.floor(Math.random() * 25) + 5;
+    const childCount = (i * 7) % 30 + 5;
+    const adultCount = (i * 17) % 80 + 20;
+    const elderCount = (i * 11) % 25 + 5;
     
     return {
       date: date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
@@ -58,8 +57,8 @@ export default function DashboardPage() {
   // Revenue Data (12 months of 2025)
   const revenueData = Array.from({ length: 12 }, (_, i) => {
     const month = new Date(2025, i, 1).toLocaleDateString('default', { month: 'short' });
-    const income = Math.floor(Math.random() * 500000) + 200000;
-    const expenses = Math.floor(Math.random() * 300000) + 100000;
+    const income = (i * 7919) % 500000 + 200000;
+    const expenses = (i * 6151) % 300000 + 100000;
     return {
       month,
       Income: income,
@@ -118,7 +117,7 @@ export default function DashboardPage() {
           </div>
           <div className="flex flex-wrap gap-6">
             <div>
-              <p className="text-xs uppercase tracking-wide text-white/70">Today's Appointments</p>
+              <p className="text-xs uppercase tracking-wide text-white/70">Today&apos;s Appointments</p>
               <p className="text-3xl font-bold">{todaysAppointments.toLocaleString('en-IN')}</p>
               <p className="text-xs text-white/80">{currentDay}</p>
             </div>
@@ -164,7 +163,7 @@ export default function DashboardPage() {
                 <p className="text-sm text-gray-500">By Age Stage</p>
               </div>
               <button className="px-4 py-2 bg-[#8574A2] text-white rounded-lg text-sm font-medium hover:bg-[#756394]">
-                Last 8 Day's &gt;
+                Last 8 Days &gt;
               </button>
             </div>
             

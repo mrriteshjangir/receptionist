@@ -157,7 +157,7 @@ export default function AppointmentsPage() {
           size="sm"
           onClick={() => setViewMode('today')}
         >
-          Today's Schedule ({todayAppointments.length})
+          Today&apos;s Schedule ({todayAppointments.length})
         </Button>
         <Button
           variant={viewMode === 'upcoming' ? 'primary' : 'outline'}
