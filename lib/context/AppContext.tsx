@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useSyncExternalStore, ReactNode } from 'react';
 import { storage } from '../localStorage';
 import { initialPatients, initialAppointments, initialBills, initialRooms } from '../mockData';
 import type { Patient, Appointment, Bill, Room, User } from '../mockData';
@@ -35,62 +35,34 @@ const defaultUser: User = {
   createdAt: '2024-10-01T09:00:00+05:30'
 };
 
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [patients, setPatients] = useState<Patient[]>([]);
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [bills, setBills] = useState<Bill[]>([]);
-  const [rooms, setRooms] = useState<Room[]>([]);
-  const [currentUser, setCurrentUserState] = useState<User | null>(defaultUser);
-  const [initialized, setInitialized] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
+  return hydrated ? <HydratedAppProvider>{children}</HydratedAppProvider> : null;
+}
 
-  // Initialize data from localStorage or use mock data
-  useEffect(() => {
-    if (initialized) return;
-
-    const storedPatients = storage.getPatients();
-    const storedAppointments = storage.getAppointments();
-    const storedBills = storage.getBills();
-    const storedRooms = storage.getRooms();
-    const storedUser = storage.getCurrentUser();
-
-    // If no data exists, initialize with mock data
-    if (storedPatients.length === 0) {
-      storage.setPatients(initialPatients);
-      setPatients(initialPatients);
-    } else {
-      setPatients(storedPatients);
-    }
-
-    if (storedAppointments.length === 0) {
-      storage.setAppointments(initialAppointments);
-      setAppointments(initialAppointments);
-    } else {
-      setAppointments(storedAppointments);
-    }
-
-    if (storedBills.length === 0) {
-      storage.setBills(initialBills);
-      setBills(initialBills);
-    } else {
-      setBills(storedBills);
-    }
-
-    if (storedRooms.length === 0) {
-      storage.setRooms(initialRooms);
-      setRooms(initialRooms);
-    } else {
-      setRooms(storedRooms);
-    }
-
-    if (storedUser) {
-      setCurrentUserState(storedUser);
-    } else {
-      storage.setCurrentUser(defaultUser);
-      setCurrentUserState(defaultUser);
-    }
-
-    setInitialized(true);
-  }, [initialized]);
+function HydratedAppProvider({ children }: { children: ReactNode }) {
+  const [patients, setPatients] = useState<Patient[]>(() => {
+    const stored = storage.getPatients();
+    return stored.length ? stored : initialPatients;
+  });
+  const [appointments, setAppointments] = useState<Appointment[]>(() => {
+    const stored = storage.getAppointments();
+    return stored.length ? stored : initialAppointments;
+  });
+  const [bills, setBills] = useState<Bill[]>(() => {
+    const stored = storage.getBills();
+    return stored.length ? stored : initialBills;
+  });
+  const [rooms, setRooms] = useState<Room[]>(() => {
+    const stored = storage.getRooms();
+    return stored.length ? stored : initialRooms;
+  });
+  const [currentUser, setCurrentUserState] = useState<User | null>(() => storage.getCurrentUser() || defaultUser);
+  const initialized = true;
 
   // Sync state with localStorage
   useEffect(() => {

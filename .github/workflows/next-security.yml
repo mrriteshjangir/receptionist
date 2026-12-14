@@ -1,0 +1,29 @@
+name: Validate dashboard
+on:
+  push:
+    branches: [main, cleanup/next-security]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dashboard-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - run: npm audit --audit-level=high
+      - name: Browser regression tests
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/browser-smoke.mjs
