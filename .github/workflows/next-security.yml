@@ -24,6 +24,7 @@ jobs:
         run: |
           npm install --save-exact next@16 react@19 react-dom@19
           npm install --save-dev --save-exact eslint-config-next@16
+          npm install --save-dev --save-exact @playwright/test
           npm audit fix
       - name: Lint
         run: npm run lint
@@ -31,6 +32,10 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+      - name: Browser regression tests
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/browser-smoke.mjs
       - name: Audit installed dependencies
         run: npm audit --audit-level=high
       - name: Commit only validated package changes

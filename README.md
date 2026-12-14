@@ -1,96 +1,33 @@
-# Prime Hospital CMS - Receptionist Dashboard
+# Hospital dashboard demo — Receptionist
 
-A Next.js frontend application for Prime Hospital's receptionist dashboard with patient management, appointments, and billing functionality.
+A personal portfolio demonstration of a receptionist workflow using Next.js, React, TypeScript, Tailwind CSS and Recharts. Patient, appointment, room and billing data are mock examples persisted in browser localStorage.
 
-## Features
+## Run and verify
 
-- **Authentication Flow**
-  - User registration (Receptionist only)
-  - Login with mobile number and password
-  - Forgot password with OTP verification via mobile
+Use Node.js 22 or later:
 
-- **Patient Registration**
-  - Add new patients with Indian names and contact details
-  - View patient list with search functionality
-  - Room/bed availability management for emergency cases
-
-- **Appointments**
-  - Book new appointments
-  - Reschedule appointments
-  - Cancel appointments
-  - View today's schedule and upcoming appointments
-
-- **Billing**
-  - Generate bills with multiple items
-  - Add payments to bills
-  - Track pending and paid bills
-  - View bill history
-
-## Tech Stack
-
-- **Framework**: Next.js 16 with App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **State Management**: React Context API
-- **Data Persistence**: Browser localStorage
-
-## Color Scheme
-
-- **Primary**: `#8574A2` (main brand color)
-- **Secondary**: `#B39CCB` (supporting elements)
-- **Tertiary**: `#0297A7` (accent, used sparingly)
-
-## Getting Started
-
-1. Install dependencies:
-```bash
-npm install
-```
-
-2. Run the development server:
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-3. Open [http://localhost:3000](http://localhost:3000) in your browser
+Open http://localhost:3000/dashboard. For a production check, run `npm run lint`, `npm run build`, then `npm start`. Run `npm audit` to check the installed lockfile against current advisories.
 
-4. Register a new user or login with existing credentials
+Browser regression coverage is available with:
 
-## Project Structure
-
-```
-receptionist/
-├── app/
-│   ├── auth/
-│   │   ├── register/      # Registration page
-│   │   ├── login/         # Login page
-│   │   └── forgot-password/ # Password recovery
-│   ├── dashboard/
-│   │   ├── patients/      # Patient management
-│   │   ├── appointments/  # Appointment management
-│   │   └── billing/       # Billing management
-│   └── layout.tsx         # Root layout
-├── components/            # Reusable components
-├── lib/
-│   ├── context/           # App context for state management
-│   ├── mockData.ts        # Initial seed data with Indian names
-│   └── localStorage.ts    # localStorage helpers
-└── public/                # Static assets
+```sh
+npx playwright install chromium
+node scripts/browser-smoke.mjs
 ```
 
-## Data
+Build first. The smoke check starts the production server and verifies dashboard hydration, patient registration, persistence after reload, and search.
 
-The application comes pre-seeded with realistic Indian dummy data:
-- 28 sample patients with Indian names, mobile numbers, and addresses
-- Sample appointments (today's and upcoming)
-- Sample bills (pending and paid)
-- Room/bed availability status
+## Demo scope
 
-All data is stored in browser localStorage and persists across sessions.
+This frontend has no backend authentication or authorization service. Any login or OTP screens are local demonstrations. Local browser records and demo credentials are visible to browser users; use synthetic data only. Real health records require server-side access control, protected storage and a separately reviewed backend.
 
-## Notes
+To reset the demonstration, clear this site's browser storage. Clearing storage removes local edits and restores the seed examples on the next visit.
 
-- This is a frontend-only application with no backend or database
-- All authentication and data operations work with localStorage
-- Passwords are stored in plain text (for demo purposes only)
-- OTP verification accepts any 6-digit code (for demo purposes)
+## Maintenance
+
+Dependency versions are pinned in package.json and package-lock.json. CI validates lint, production build, browser behavior and the dependency audit. Chart series are deterministic mock data; they do not represent actual hospital performance.
